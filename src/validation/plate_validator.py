@@ -30,15 +30,15 @@ class PlateValidator:
 
     def assess_confidence(self, ocr_results):
 
-        if not ocr_results:
-            return 0.0
-
         accepted = [
             item["confidence"]
             for item in ocr_results
+            if item["confidence"] >= 0.50
         ]
 
-        # Average OCR confidence of detected text regions
+        if not accepted:
+            return 0.0
+
         return round(
             sum(accepted) / len(accepted),
             4

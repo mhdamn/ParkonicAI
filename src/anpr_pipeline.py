@@ -76,6 +76,13 @@ class ANPRPipeline:
 
             crop_path = output_path / f"plate_{index}.jpg"
 
+            try:
+                relative_crop_path = crop_path.relative_to(
+                    self.project_root
+                )
+            except ValueError:
+                relative_crop_path = crop_path
+
             cv2.imwrite(str(crop_path), plate_crop)
 
             # Optional image preprocessing
@@ -96,12 +103,19 @@ class ANPRPipeline:
                 ocr_results
             )
 
-            # Flag uncertain detections for manual review
-            review_required = (
-                validation["review_required"]
-                or detection_confidence < self.review_detection_threshold
-                or not validation["has_recognized_text"]
-            )
+            # Identify reasons for manual review
+            review_reasons = []
+
+            if detection_confidence < self.review_detection_threshold:
+                review_reasons.append("LOW_DETECTION_CONFIDENCE")
+
+            if validation["review_required"]:
+                review_reasons.append("LOW_OCR_CONFIDENCE")
+
+            if not validation["has_recognized_text"]:
+                review_reasons.append("NO_RECOGNIZED_TEXT")
+
+            review_required = len(review_reasons) > 0
 
             pipeline_results.append({
                 "plate_id": index,
@@ -109,13 +123,12 @@ class ANPRPipeline:
                     detection_confidence, 4
                 ),
                 "coordinates": coordinates,
-                "crop_path": str(crop_path.relative_to(
-                    self.project_root
-                )),
+                "crop_path": str(relative_crop_path),
                 "ocr_results": ocr_results,
                 "plate_text": validation["plate_text"],
                 "ocr_confidence": validation["ocr_confidence"],
-                "review_required": review_required
+                "review_required": review_required,
+                "review_reasons": review_reasons
             })
 
         # Save structured output
