@@ -1,0 +1,36 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# AI datasets and model weights
+dataset/
+models/
+*.pt
+*.onnx
+*.pth
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
