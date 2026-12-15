@@ -34,3 +34,10 @@ models/
 
 # Logs
 *.log
+
+
+# YOLO generated results
+runs/
+
+# macOS metadata
+.DS_Store
